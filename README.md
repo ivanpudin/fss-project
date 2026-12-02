@@ -1,16 +1,55 @@
-# React + Vite
+### Fridge management app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+### Setup
 
-Currently, two official plugins are available:
+Requirements: Node.js.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Install dependencies and create the local `.env` from an example:
 
-## React Compiler
+   ```
+   npm run setup
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+2. Open local `.env` and set your API keys.
 
-## Expanding the ESLint configuration
+3. Start the app:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+   ```
+   npm run dev
+   ```
+
+   To run netlify server functions locally:
+
+   ```
+   npm run dev:netlify
+   ```
+
+### Technologies
+
+- React + Vite (JavaScript)
+- Tailwind CSS + shadcn/ui (Radix UI)
+- localStorage as the app's storage
+- zxing (barcode scanning) and Tesseract.js (expiry date OCR)
+- onnxruntime-web (runs the waste-prediction model in the browser)
+- Netlify (hosting and serverless functions) with the Gemini API
+- Python, pandas, scikit-learn and skl2onnx (model training and export)
+
+### Project structure
+
+| File | Description |
+|---|---|
+| `/data` | Simulated 12-month fridge history, product catalogue and the script that generates them (AI-written, see `DATA_README.md`) |
+| `/model` | Notebook that trains the waste model, plus the exported `model.onnx` and `model_columns.json` |
+| `src/lib/storage.js` | Read/Write items in localStorage. Fill it with the history on first run |
+| `src/lib/utils.js` | shadcn helper |
+| `src/lib/predict.js` | TODO: runs the waste model for an item |
+| `src/lib/openFoodFacts.js` | TODO: barcode lookup (name, category, image) |
+| `src/lib/gemini.js` | TODO: Netlify function (recipes, shelf life after opening) |
+| `src/lib/barcode.js` | TODO: barcode scanning with zxing |
+| `src/lib/ocr.js` | TODO: expiry date reading with Tesseract.js |
+| `src/components/FridgeList.jsx` | Fridge items list |
+| `src/components/AddItem.jsx` | TODO: add item form (scan or manual) |
+| `src/components/BarcodeScanner.jsx` | TODO: camera view for barcodes |
+| `src/components/DateScanner.jsx` | TODO: camera view for expiry dates |
+| `src/components/Recipes.jsx` | TODO: recipe suggestions |
+| `src/components/ui/` | shadcn components |
