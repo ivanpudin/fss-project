@@ -1,34 +1,35 @@
-node_modules/
-dist/
-.netlify/
+# Logs
+logs
+*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-__pycache__/
-*.py[codz]
-.venv/
-venv/
-env/
-.ipynb_checkpoints/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
 .env
 .env.*
 !.env.example
+.netlify/
 
+__pycache__/
+*.py[codz]
+.venv/
+.ipynb_checkpoints/
 *.joblib
-*.pkl
-*.h5
-*.pt
-*.pth
-*.ckpt
-*.safetensors
-*.parquet
-*.csv
-
-*.log
-.cache/
-.vscode/
-.DS_Store
-Thumbs.db
