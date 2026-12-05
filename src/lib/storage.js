@@ -20,7 +20,13 @@ export const saveItems = (items) => {
 // Adds a new item with the next free id. Returns the updated list.
 export const addItem = (item) => {
   const items = loadItems()
-  const id = items.reduce((max, i) => Math.max(max, i.id), 0) + 1
+
+  let maxId = 0
+  for (const i of items) {
+    if (i.id > maxId) maxId = i.id
+  }
+  const id = maxId + 1
+  
   const updated = [...items, { ...item, id }]
   saveItems(updated)
   return updated

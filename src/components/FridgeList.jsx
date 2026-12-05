@@ -1,49 +1,27 @@
-
 import { useState } from 'react'
+import { Refrigerator } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardDescription, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import ItemDetails from '@/components/ItemDetails'
+import { getActiveItems, getExpiryStatus } from '@/lib/expiry'
 import {
-  getActiveItems,
-  getExpiryStatus,
-  getDaysUntilExpiry
-} from '@/lib/expiry'
+  statusColors, getCategoryIcon, formatCategory, formatShortDate, getExpiryMessage,
+} from '@/lib/itemDisplay'
+
+
 
 const VISIBLE_ITEMS = 8
 
-// Colours for different expiry statuses
-const statusColors = {
-  expired: 'text-red-700 bg-red-100',
-  today: 'text-orange-700 bg-orange-100',
-  soon: 'text-yellow-800 bg-yellow-100',
-  normal: 'text-green-700 bg-green-100',
-  unknown: 'text-gray-700 bg-gray-100'
-}
-
-// Create a readable expiry message
-const getExpiryMessage = (expiryDate) => {
-  const days = getDaysUntilExpiry(expiryDate)
-
-  if (!Number.isFinite(days)) {
-    return 'Expiry date unknown'
-  }
-
-  if (days < 0) {
-    return `Expired ${Math.abs(days)} day${days === -1 ? '' : 's'} ago`
-  }
-
-  if (days === 0) {
-    return 'Expires today'
-  }
-
-  if (days === 1) {
-    return '1 day left'
-  }
-
-  return `${days} days left`
-}
-
 const FridgeList = ({ items }) => {
   const [showAll, setShowAll] = useState(false)
+  const [selectedItem, setSelectedItem] = useState(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+
+  const openDetails = (item) => {
+    setSelectedItem(item)
+    setDetailsOpen(true)
+  }
 
   // Only display food currently in the fridge
   const activeItems = getActiveItems(items)
@@ -62,34 +40,44 @@ const FridgeList = ({ items }) => {
   return (
     <div className="p-4">
       {activeItems.length === 0 && (
-        <p className="text-center text-gray-500">
-          Your fridge is empty.
-        </p>
+        <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
+          <Refrigerator className="size-10" />
+          <p>Your fridge is empty.</p>
+          <p className="text-sm">Tap Add item to start.</p>
+        </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {visible.map((item) => {
           const status = getExpiryStatus(item.expiry_date)
+          const CategoryIcon = getCategoryIcon(item.category)
 
           return (
-            <Card key={item.id}>
-              <img
-                src={item.image_url ?? '/placeholder.jpg'}
-                alt={item.name}
-                className="h-32 w-full object-contain"
-              />
+            <Card
+              key={item.id}
+              onClick={() => openDetails(item)}
+              className="relative cursor-pointer flex-row items-center gap-3 p-3 transition-colors active:bg-muted sm:flex-col sm:items-stretch"
+            >
+              <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted sm:aspect-square sm:size-auto sm:w-full">
+                {item.image_url ? (
+                  <img src={item.image_url} alt={item.name} className="size-full object-contain" />
+                ) : (
+                  <CategoryIcon className="size-6 text-muted-foreground sm:size-12" />
+                )}
+              </div>
 
-              <CardHeader>
-                <CardTitle>{item.name}</CardTitle>
-              </CardHeader>
+              <div className="min-w-0 flex-1">
+                <CardTitle className="line-clamp-1 text-sm sm:line-clamp-2 sm:min-h-10" title={item.name}>
+                  {item.name}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {formatCategory(item.category)} · {formatShortDate(item.expiry_date)}
+                </CardDescription>
+              </div>
 
-              <CardContent>
-                <p>Expires: {item.expiry_date || 'Unknown'}</p>
-
-                <p className={`mt-2 rounded-md p-2 text-sm font-medium ${statusColors[status]}`}>
-                  {getExpiryMessage(item.expiry_date)}
-                </p>
-              </CardContent>
+              <Badge className={`shrink-0 sm:absolute sm:top-5 sm:right-5 ${statusColors[status]}`}>
+                {getExpiryMessage(item.expiry_date)}
+              </Badge>
             </Card>
           )
         })}
@@ -104,6 +92,8 @@ const FridgeList = ({ items }) => {
           {showAll ? 'Show less' : `Show all (${activeItems.length})`}
         </Button>
       )}
+
+      <ItemDetails item={selectedItem} open={detailsOpen} onOpenChange={setDetailsOpen} />
     </div>
   )
 }
