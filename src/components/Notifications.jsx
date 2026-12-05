@@ -1,3 +1,5 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { getActiveItems, getExpiryStatus } from '@/lib/expiry'
 
 const Notifications = ({ items }) => {
@@ -17,44 +19,40 @@ const Notifications = ({ items }) => {
   )
 
   return (
-    <div className="m-4 rounded-lg border p-4">
-      <h2 className="mb-3 text-lg font-semibold">
-        Expiry notifications
-      </h2>
+    <Card className="m-4">
+      <CardHeader>
+        <CardTitle>Expiry notifications</CardTitle>
+      </CardHeader>
 
-      {expired.length > 0 && (
-        <div className="mb-2 rounded-md bg-red-100 p-3 text-red-700">
-          <p className="font-semibold">
-            Expired items: {expired.length}
+      <CardContent className="space-y-2">
+        {expired.length > 0 && (
+          <Alert variant="destructive">
+            <AlertTitle>Expired items: {expired.length}</AlertTitle>
+            <AlertDescription>{expired.map(item => item.name).join(', ')}</AlertDescription>
+          </Alert>
+        )}
+
+        {today.length > 0 && (
+          <Alert className="border-orange-200 bg-orange-100 text-orange-700">
+            <AlertTitle>Expiring today: {today.length}</AlertTitle>
+            <AlertDescription className="text-orange-700">{today.map(item => item.name).join(', ')}</AlertDescription>
+          </Alert>
+        )}
+
+        {soon.length > 0 && (
+          <Alert className="border-yellow-200 bg-yellow-100 text-yellow-800">
+            <AlertTitle>Expiring within 2 days: {soon.length}</AlertTitle>
+            <AlertDescription className="text-yellow-800">{soon.map(item => item.name).join(', ')}</AlertDescription>
+          </Alert>
+        )}
+
+        {expired.length + today.length + soon.length === 0 && (
+          <p className="text-green-700">
+            No expiry alerts at the moment.
           </p>
-          <p>{expired.map(item => item.name).join(', ')}</p>
-        </div>
-      )}
-
-      {today.length > 0 && (
-        <div className="mb-2 rounded-md bg-orange-100 p-3 text-orange-700">
-          <p className="font-semibold">
-            Expiring today: {today.length}
-          </p>
-          <p>{today.map(item => item.name).join(', ')}</p>
-        </div>
-      )}
-
-      {soon.length > 0 && (
-        <div className="mb-2 rounded-md bg-yellow-100 p-3 text-yellow-800">
-          <p className="font-semibold">
-            Expiring within 2 days: {soon.length}
-          </p>
-          <p>{soon.map(item => item.name).join(', ')}</p>
-        </div>
-      )}
-
-      {expired.length + today.length + soon.length === 0 && (
-        <p className="text-green-700">
-          No expiry alerts at the moment.
-        </p>
-      )}
-    </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
