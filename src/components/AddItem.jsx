@@ -1,17 +1,34 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import BarcodeScanner from '@/components/BarcodeScanner'
 import { lookupBarcode, isValidBarcode } from '@/lib/openFoodFacts'
+import { formatCategory } from '@/lib/itemDisplay'
 
 const CATEGORIES = [
   'dairy', 'eggs', 'meat', 'fish', 'bread',
   'vegetable', 'fruit', 'ready_meal', 'condiment', 'leftovers',
 ]
 
-const today = () => new Date().toISOString().slice(0, 10)
+// const today = () => new Date().toISOString().slice(0, 10)
 
-const inputClass = 'w-full rounded-md border px-2 py-1.5 text-sm'
+// .toISOString() gave UTC time for every user, regardless of a timezone.
+// now it considers timezone
+const today = () => {
+  const now = new Date()
+
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
+  const day = now.getDate()
+
+  const monthText = String(month).padStart(2, '0')
+  const dayText = String(day).padStart(2, '0')
+
+  return `${year}-${monthText}-${dayText}`
+}
 
 // Add item form: scan or type a barcode, or fill everything in manually.
 // onAdd(item) receives the new item (without id, storage adds it).
@@ -81,31 +98,25 @@ const AddItem = ({ onAdd }) => {
     })
 
     reset()
-    setMessage({ type: 'info', text: 'Item added to the fridge.' })
   }
 
   return (
-    <Card className="m-4">
-      <CardHeader>
-        <CardTitle>Add item</CardTitle>
-      </CardHeader>
-
-      <CardContent className="space-y-3">
-        {scanning ? (
-          <BarcodeScanner onDetected={handleScanned} onClose={() => setScanning(false)} />
-        ) : (
-          <>
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor="barcode">Barcode</label>
-              <div className="flex gap-2">
-                <input
-                  id="barcode"
-                  className={inputClass}
-                  inputMode="numeric"
-                  placeholder="e.g. 6411401012345"
-                  value={barcode}
-                  onChange={(e) => setBarcode(e.target.value)}
-                />
+    <div className="space-y-3 px-4 pb-4">
+      {scanning ? (
+        <BarcodeScanner onDetected={handleScanned} onClose={() => setScanning(false)} />
+      ) : (
+        <>
+          <div className="space-y-1">
+            <Label htmlFor="barcode">Barcode</Label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                id="barcode"
+                inputMode="numeric"
+                placeholder="e.g. 6411401012345"
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+              />
+              <div className="grid grid-cols-2 gap-2 sm:flex">
                 <Button variant="outline" onClick={() => setScanning(true)}>Scan</Button>
                 <Button
                   variant="outline"
@@ -116,41 +127,45 @@ const AddItem = ({ onAdd }) => {
                 </Button>
               </div>
             </div>
+          </div>
 
-            {imageUrl && <img src={imageUrl} alt={name} className="h-24 object-contain" />}
+          {imageUrl && <img src={imageUrl} alt={name} className="h-24 object-contain" />}
 
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor="name">Name</label>
-              <input id="name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
+          <div className="space-y-1">
+            <Label htmlFor="name">Name</Label>
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor="category">Category</label>
-              <select id="category" className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">Select…</option>
+          <div className="space-y-1">
+            <Label htmlFor="category">Category</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger id="category" className="w-full">
+                <SelectValue placeholder="Select…" />
+              </SelectTrigger>
+              <SelectContent>
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c.replace('_', ' ')}</option>
+                  <SelectItem key={c} value={c}>{formatCategory(c)}</SelectItem>
                 ))}
-              </select>
-            </div>
+              </SelectContent>
+            </Select>
+          </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium" htmlFor="expiry">Expiry date</label>
-              {/* TODO (T08): expiry date scanner can fill this field */}
-              <input id="expiry" type="date" className={inputClass} value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
-            </div>
+          <div className="space-y-1">
+            <Label htmlFor="expiry">Expiry date</Label>
+            {/* TODO (T08): expiry date scanner can fill this field */}
+            <Input id="expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
+          </div>
 
-            {message && (
-              <p className={`rounded-md p-3 text-sm ${message.type === 'error' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-800'}`}>
-                {message.text}
-              </p>
-            )}
+          {message && (
+            <Alert variant={message.type === 'error' ? 'destructive' : 'default'}>
+              <AlertDescription>{message.text}</AlertDescription>
+            </Alert>
+          )}
 
-            <Button className="w-full" onClick={handleSubmit}>Add to fridge</Button>
-          </>
-        )}
-      </CardContent>
-    </Card>
+          <Button className="w-full" onClick={handleSubmit}>Add to fridge</Button>
+        </>
+      )}
+    </div>
   )
 }
 

@@ -17,11 +17,11 @@ export const startBarcodeScan = async (videoElement, onDetected) => {
   const reader = new BrowserMultiFormatReader(hints)
   let done = false
 
-  const controls = await reader.decodeFromVideoDevice(undefined, videoElement, (result) => {
+  const controls = await reader.decodeFromVideoDevice(undefined, videoElement, (result, error, scanControls) => {
     // the callback also fires with an error on every frame without a barcode: ignore those
     if (result && !done) {
       done = true
-      controls.stop()
+      scanControls.stop()
       onDetected(result.getText())
     }
   })

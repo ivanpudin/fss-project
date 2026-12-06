@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { startBarcodeScan, cameraErrorMessage } from '@/lib/barcode'
 
 // Camera view that reads a barcode. onDetected(code) is called once.
@@ -28,13 +29,15 @@ const BarcodeScanner = ({ onDetected, onClose }) => {
   }, [])
 
   return (
-    <div className="rounded-lg border p-3">
+    <div>
       {error ? (
-        <p className="mb-3 rounded-md bg-red-100 p-3 text-sm text-red-700">{error}</p>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : (
         <>
           <video ref={videoRef} className="w-full rounded-md bg-black" muted playsInline />
-          <p className="mt-2 text-sm text-gray-500">Point the camera at the barcode.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Point the camera at the barcode.</p>
         </>
       )}
       <Button variant="outline" className="mt-3 w-full" onClick={onClose}>
