@@ -21,6 +21,7 @@ const Home = ({ items, onAdd, onUpdate, onDelete }) => {
     <div className="pb-24 animate-in fade-in slide-in-from-left-8 duration-200">
       <header className="flex items-center justify-between px-4 pt-4">
         <h1 className="text-lg font-semibold">Fridge</h1>
+
         <Button variant="ghost" size="icon" asChild>
           <Link to="/history" aria-label="History">
             <History />
@@ -37,11 +38,13 @@ const Home = ({ items, onAdd, onUpdate, onDelete }) => {
             Add item
           </Button>
         </DrawerTrigger>
+
         <DrawerContent className="h-[95dvh] data-[vaul-drawer-direction=bottom]:max-h-[95dvh]">
           <DrawerHeader>
             <DrawerTitle>Add item</DrawerTitle>
           </DrawerHeader>
-          <div className="overflow-y-auto">
+
+          <div className="flex-1 overflow-y-auto">
             <AddItem onAdd={handleAdd} />
           </div>
         </DrawerContent>

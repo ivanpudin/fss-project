@@ -4,10 +4,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import BarcodeScanner from '@/components/BarcodeScanner'
 import { lookupBarcode, isValidBarcode } from '@/lib/openFoodFacts'
 import { formatCategory } from '@/lib/itemDisplay'
 import { today } from '@/lib/expiry'
+import BarcodeScanner from '@/components/BarcodeScanner'
+import ExpiryScanner from '@/components/ExpiryScanner'
 
 const CATEGORIES = [
   'dairy', 'eggs', 'meat', 'fish', 'bread',
@@ -30,6 +31,7 @@ const AddItem = ({ onAdd }) => {
   const [imageUrl, setImageUrl] = useState(null)
 
   const [scanning, setScanning] = useState(false)
+  const [scanningDate, setScanningDate] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState(null) // { type: 'error' | 'info', text }
 
@@ -57,6 +59,12 @@ const AddItem = ({ onAdd }) => {
     setScanning(false)
     setBarcode(code)
     lookup(code)
+  }
+
+  const handleDateScanned = (date) => {
+    setScanningDate(false)
+    setExpiryDate(date)
+    setMessage({ type: 'info', text: 'Date found. Check that it is correct.' })
   }
 
   const reset = () => {
@@ -91,10 +99,16 @@ const AddItem = ({ onAdd }) => {
   }
 
   return (
-    <div className="space-y-3 px-4 pb-4">
-      {scanning ? (
+    <div className="flex min-h-full flex-col gap-3 px-4 pb-4">
+      {scanning && (
         <BarcodeScanner onDetected={handleScanned} onClose={() => setScanning(false)} />
-      ) : (
+      )}
+
+      {scanningDate && (
+        <ExpiryScanner onDetected={handleDateScanned} onClose={() => setScanningDate(false)} />
+      )}
+
+      {!scanning && !scanningDate && (
         <>
           <div className="space-y-1">
             <Label htmlFor="barcode">Barcode</Label>
@@ -142,8 +156,10 @@ const AddItem = ({ onAdd }) => {
 
           <div className="space-y-1">
             <Label htmlFor="expiry">Expiry date</Label>
-            {/* TODO (T08): expiry date scanner can fill this field */}
-            <Input id="expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
+            <div className="flex gap-2">
+              <Input id="expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
+              <Button variant="outline" onClick={() => setScanningDate(true)}>Scan</Button>
+            </div>
           </div>
 
           {message && (
@@ -152,7 +168,7 @@ const AddItem = ({ onAdd }) => {
             </Alert>
           )}
 
-          <Button className="w-full" onClick={handleSubmit}>Add to fridge</Button>
+          <Button className="mt-auto w-full" onClick={handleSubmit}>Add to fridge</Button>
         </>
       )}
     </div>

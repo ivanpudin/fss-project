@@ -29,9 +29,8 @@ export const startBarcodeScan = async (videoElement, onDetected) => {
   return () => controls.stop()
 }
 
-// Human-readable message for camera errors
 export const cameraErrorMessage = (error) => {
-  if (error?.name === 'NotAllowedError') return 'Camera permission was denied. Allow it in your browser, or type the barcode.'
-  if (error?.name === 'NotFoundError') return 'No camera found. Type the barcode instead.'
-  return 'Could not start the camera. Type the barcode instead.'
+  if (error?.name === 'NotAllowedError') return 'Camera permission was denied. Allow it in your browser, or fill the field in manually.'
+  if (error?.name === 'NotFoundError') return 'No camera found. Fill the field in manually.'
+  return 'Could not start the camera. Fill the field in manually.'
 }
