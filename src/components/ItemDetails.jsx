@@ -4,14 +4,14 @@ import { Button } from '@/components/ui/button'
 import {
   Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle,
 } from '@/components/ui/drawer'
-import { getExpiryStatus } from '@/lib/expiry'
+import { getExpiryStatus, today } from '@/lib/expiry'
 import {
   statusColors, getCategoryIcon, formatCategory, formatFullDate, getExpiryMessage,
 } from '@/lib/itemDisplay'
 
 
 
-const ItemDetails = ({ item, open, onOpenChange }) => {
+const ItemDetails = ({ item, open, onOpenChange, onUpdate, onDelete }) => {
   if (!item) {
     return null
   }
@@ -20,11 +20,26 @@ const ItemDetails = ({ item, open, onOpenChange }) => {
   const CategoryIcon = getCategoryIcon(item.category)
 
   const handleOpened = () => {
+    onUpdate(item.id, { opened_date: today() })
     toast.success(`${item.name} marked as opened`)
+    onOpenChange(false)
   }
 
-  const handleRemoved = (text) => {
-    toast.success(`${item.name} ${text}`)
+  const handleEaten = () => {
+    onUpdate(item.id, { removed_date: today(), outcome: 'eaten' })
+    toast.success(`${item.name} marked as eaten`)
+    onOpenChange(false)
+  }
+
+  const handleWasted = () => {
+    onUpdate(item.id, { removed_date: today(), outcome: 'wasted' })
+    toast.success(`${item.name} marked as wasted`)
+    onOpenChange(false)
+  }
+
+  const handleDelete = () => {
+    onDelete(item.id)
+    toast.success(`${item.name} deleted`)
     onOpenChange(false)
   }
 
@@ -67,10 +82,10 @@ const ItemDetails = ({ item, open, onOpenChange }) => {
               <Button variant="outline" onClick={handleOpened}>Mark opened</Button>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Button onClick={() => handleRemoved('marked as eaten')}>Eaten</Button>
-              <Button variant="destructive" onClick={() => handleRemoved('marked as wasted')}>Wasted</Button>
+              <Button onClick={handleEaten}>Eaten</Button>
+              <Button variant="destructive" onClick={handleWasted}>Wasted</Button>
             </div>
-            <Button variant="ghost" className="text-muted-foreground" onClick={() => handleRemoved('deleted')}>
+            <Button variant="ghost" className="text-muted-foreground" onClick={handleDelete}>
               Delete
             </Button>
           </DrawerFooter>

@@ -31,3 +31,27 @@ export const addItem = (item) => {
   saveItems(updated)
   return updated
 }
+
+
+export const updateItem = (id, changes) => {
+  const items = loadItems()
+
+  const updated = items.map((item) => {
+    if (item.id === id) {
+      return { ...item, ...changes }
+    }
+    return item
+  })
+
+  saveItems(updated)
+  return updated
+}
+
+export const deleteItem = (id) => {
+  const items = loadItems()
+
+  const updated = items.filter((item) => item.id !== id)
+
+  saveItems(updated)
+  return updated
+}

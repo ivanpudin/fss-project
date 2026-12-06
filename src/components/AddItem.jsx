@@ -7,28 +7,18 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import BarcodeScanner from '@/components/BarcodeScanner'
 import { lookupBarcode, isValidBarcode } from '@/lib/openFoodFacts'
 import { formatCategory } from '@/lib/itemDisplay'
+import { today } from '@/lib/expiry'
 
 const CATEGORIES = [
   'dairy', 'eggs', 'meat', 'fish', 'bread',
   'vegetable', 'fruit', 'ready_meal', 'condiment', 'leftovers',
 ]
 
+// .toISOString() gave UTC time for every user, regardless of a timezone.
+// functionality moved to expiry.js
 // const today = () => new Date().toISOString().slice(0, 10)
 
-// .toISOString() gave UTC time for every user, regardless of a timezone.
-// now it considers timezone
-const today = () => {
-  const now = new Date()
 
-  const year = now.getFullYear()
-  const month = now.getMonth() + 1
-  const day = now.getDate()
-
-  const monthText = String(month).padStart(2, '0')
-  const dayText = String(day).padStart(2, '0')
-
-  return `${year}-${monthText}-${dayText}`
-}
 
 // Add item form: scan or type a barcode, or fill everything in manually.
 // onAdd(item) receives the new item (without id, storage adds it).
