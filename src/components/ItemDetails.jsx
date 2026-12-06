@@ -8,6 +8,7 @@ import { getExpiryStatus, today } from '@/lib/expiry'
 import {
   statusColors, getCategoryIcon, formatCategory, formatFullDate, getExpiryMessage,
 } from '@/lib/itemDisplay'
+import { estimateExpiryDate } from '@/lib/ai'
 
 
 
@@ -19,10 +20,22 @@ const ItemDetails = ({ item, open, onOpenChange, onUpdate, onDelete }) => {
   const status = getExpiryStatus(item.expiry_date)
   const CategoryIcon = getCategoryIcon(item.category)
 
-  const handleOpened = () => {
-    onUpdate(item.id, { opened_date: today() })
-    toast.success(`${item.name} marked as opened`)
+  const handleOpened = async () => {
     onOpenChange(false)
+
+    const changes = { opened_date: today() }
+    try {
+      const openedExpiry = await estimateExpiryDate(item.name, item.category, true)
+
+      if (openedExpiry && openedExpiry < item.expiry_date) {
+        changes.expiry_date = openedExpiry
+      }
+    } catch {
+      // keep old
+    }
+
+    onUpdate(item.id, changes)
+    toast.success(`${item.name} marked as opened`)
   }
 
   const handleEaten = () => {

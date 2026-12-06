@@ -41,11 +41,11 @@ export const suggestRecipe = async (items, exclude) => {
   return response.json()
 }
 
-export const estimateExpiryDate = async (name, category) => {
+export const estimateExpiryDate = async (name, category, opened = false) => {
   const response = await fetch('/.netlify/functions/ai', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ task: 'shelf_life', item: { name, category } }),
+    body: JSON.stringify({ task: 'shelf_life', item: { name, category, opened } }),
   })
 
   if (!response.ok) {

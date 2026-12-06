@@ -74,7 +74,9 @@ const buildShelfLifePrompt = (item) => {
     `Product: ${item.name}`,
     `Category: ${item.category}`,
     '',
-    'Assume it was just bought and is unopened (leftovers: just cooked), stored in a fridge at 4 °C.',
+    item.opened
+      ? 'Assume it was opened today and is stored in a fridge at 4 °C.'
+      : 'Assume it was just bought and is unopened (leftovers: just cooked), stored in a fridge at 4 °C.',
     'Give a conservative food-safety estimate: when unsure, choose the shorter time.',
     'If the product name is not a recognisable food, do not guess. Answer with found set to false.',
     '',

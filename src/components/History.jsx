@@ -13,9 +13,9 @@ const VISIBLE_ITEMS = 16
 const History = ({ items }) => {
   const [showAll, setShowAll] = useState(false)
 
-  const removed = items.filter((item) => item.removed_date)
-
-  const sorted = [...removed].sort((a, b) => b.removed_date.localeCompare(a.removed_date))
+  const removed = items.filter((item) => item.removed_date).reverse()
+  
+  const sorted = removed.sort((a, b) => b.removed_date.localeCompare(a.removed_date))
 
   let visible = sorted
   if (!showAll) {

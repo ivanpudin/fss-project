@@ -36,12 +36,11 @@ export const addItem = (item) => {
 export const updateItem = (id, changes) => {
   const items = loadItems()
 
-  const updated = items.map((item) => {
-    if (item.id === id) {
-      return { ...item, ...changes }
-    }
-    return item
-  })
+  const oldItem = items.find((item) => item.id === id)
+  const newItem = { ...oldItem, ...changes }
+  const otherItems = items.filter((item) => item.id !== id)
+
+  const updated = [...otherItems, newItem]
 
   saveItems(updated)
   return updated
