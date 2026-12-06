@@ -36,7 +36,7 @@ const BarcodeScanner = ({ onDetected, onClose }) => {
         </Alert>
       ) : (
         <>
-          <video ref={videoRef} className="w-full rounded-md bg-black" muted playsInline />
+          <video ref={videoRef} className="aspect-[4/3] w-full rounded-md bg-black object-cover" muted playsInline />
           <p className="mt-2 text-sm text-muted-foreground">Point the camera at the barcode.</p>
         </>
       )}

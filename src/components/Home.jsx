@@ -6,11 +6,13 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from 
 import Notifications from '@/components/Notifications'
 import FridgeList from '@/components/FridgeList'
 import AddItem from '@/components/AddItem'
+import Recipe from '@/components/Recipe'
 
 
 
 const Home = ({ items, onAdd, onUpdate, onDelete }) => {
   const [adding, setAdding] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
 
   const handleAdd = (item) => {
     onAdd(item)
@@ -32,23 +34,35 @@ const Home = ({ items, onAdd, onUpdate, onDelete }) => {
       <Notifications items={items} />
       <FridgeList items={items} onUpdate={onUpdate} onDelete={onDelete} />
 
-      <Drawer open={adding} onOpenChange={setAdding}>
-        <DrawerTrigger asChild>
-          <Button size="lg" className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:right-4">
-            Add item
-          </Button>
-        </DrawerTrigger>
+      <div className="fixed inset-x-4 bottom-4 grid grid-cols-2 gap-2 sm:inset-x-auto sm:right-4">
+        <Drawer open={adding} onOpenChange={setAdding}>
+          <DrawerTrigger asChild>
+            <Button size="lg">Add item</Button>
+          </DrawerTrigger>
+          <DrawerContent className="h-[95dvh] data-[vaul-drawer-direction=bottom]:max-h-[95dvh]">
+            <DrawerHeader>
+              <DrawerTitle>Add item</DrawerTitle>
+            </DrawerHeader>
+            <div className="flex-1 overflow-y-auto">
+              <AddItem onAdd={handleAdd} />
+            </div>
+          </DrawerContent>
+        </Drawer>
 
-        <DrawerContent className="h-[95dvh] data-[vaul-drawer-direction=bottom]:max-h-[95dvh]">
-          <DrawerHeader>
-            <DrawerTitle>Add item</DrawerTitle>
-          </DrawerHeader>
-
-          <div className="flex-1 overflow-y-auto">
-            <AddItem onAdd={handleAdd} />
-          </div>
-        </DrawerContent>
-      </Drawer>
+        <Drawer open={suggesting} onOpenChange={setSuggesting}>
+          <DrawerTrigger asChild>
+            <Button size="lg" variant="outline">Suggest recipe</Button>
+          </DrawerTrigger>
+          <DrawerContent className="h-[95dvh] data-[vaul-drawer-direction=bottom]:max-h-[95dvh]">
+            <DrawerHeader>
+              <DrawerTitle>Recipe</DrawerTitle>
+            </DrawerHeader>
+            <div className="flex-1 overflow-y-auto">
+              <Recipe items={items} />
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
     </div>
   )
 }

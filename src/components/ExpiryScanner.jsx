@@ -61,8 +61,8 @@ const ExpiryScanner = ({ onDetected, onClose }) => {
         </Alert>
       ) : (
         <>
-          <div className="relative mx-auto w-fit">
-            <video ref={videoRef} className="block max-h-[50dvh] max-w-full rounded-md bg-black" muted playsInline />
+          <div className="relative">
+            <video ref={videoRef} className="aspect-[4/3] w-full rounded-md bg-black object-cover" muted playsInline />
             <div
               className="pointer-events-none absolute rounded-md border-2 border-white"
               style={{
@@ -74,7 +74,7 @@ const ExpiryScanner = ({ onDetected, onClose }) => {
             />
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Fit the date inside the box. Keep the phone far enough away that the date is sharp.
+            Fit the date inside the box.
           </p>
 
           {message && (

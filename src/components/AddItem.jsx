@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { lookupBarcode, isValidBarcode } from '@/lib/openFoodFacts'
 import { formatCategory } from '@/lib/itemDisplay'
 import { today } from '@/lib/expiry'
+import { estimateExpiryDate } from '@/lib/ai'
 import BarcodeScanner from '@/components/BarcodeScanner'
 import ExpiryScanner from '@/components/ExpiryScanner'
 
@@ -33,6 +34,7 @@ const AddItem = ({ onAdd }) => {
   const [scanning, setScanning] = useState(false)
   const [scanningDate, setScanningDate] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [estimating, setEstimating] = useState(false)
   const [message, setMessage] = useState(null) // { type: 'error' | 'info', text }
 
   const lookup = async (code) => {
@@ -65,6 +67,30 @@ const AddItem = ({ onAdd }) => {
     setScanningDate(false)
     setExpiryDate(date)
     setMessage({ type: 'info', text: 'Date found. Check that it is correct.' })
+  }
+
+  const handleEstimate = async () => {
+    setEstimating(true)
+    setMessage(null)
+
+    try {
+      const date = await estimateExpiryDate(name.trim(), category)
+
+      if (date === null) {
+        setMessage({ type: 'error', text: 'Product not recognised. Check the name or enter the date manually.' })
+        return
+      }
+
+      setExpiryDate(date)
+      setMessage({ type: 'info', text: 'Date estimated. If the package has a date, use that instead.' })
+
+    } catch {
+      setMessage({ type: 'error', text: 'Could not estimate the date. Enter it manually.' })
+
+    } finally {
+      setEstimating(false)
+      
+    }
   }
 
   const reset = () => {
@@ -156,9 +182,18 @@ const AddItem = ({ onAdd }) => {
 
           <div className="space-y-1">
             <Label htmlFor="expiry">Expiry date</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Input id="expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
-              <Button variant="outline" onClick={() => setScanningDate(true)}>Scan</Button>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <Button variant="outline" onClick={() => setScanningDate(true)}>Scan</Button>
+                <Button
+                  variant="outline"
+                  disabled={estimating || !name.trim() || !category}
+                  onClick={handleEstimate}
+                >
+                  {estimating ? 'Estimating…' : 'Estimate'}
+                </Button>
+              </div>
             </div>
           </div>
 
