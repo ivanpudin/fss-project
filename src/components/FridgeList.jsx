@@ -11,9 +11,9 @@ import {
 
 
 
-const VISIBLE_ITEMS = 8
+const VISIBLE_ITEMS = 16
 
-const FridgeList = ({ items }) => {
+const FridgeList = ({ items, onUpdate, onDelete }) => {
   const [showAll, setShowAll] = useState(false)
   const [selectedItem, setSelectedItem] = useState(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -43,7 +43,6 @@ const FridgeList = ({ items }) => {
         <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
           <Refrigerator className="size-10" />
           <p>Your fridge is empty.</p>
-          <p className="text-sm">Tap Add item to start.</p>
         </div>
       )}
 
@@ -93,7 +92,13 @@ const FridgeList = ({ items }) => {
         </Button>
       )}
 
-      <ItemDetails item={selectedItem} open={detailsOpen} onOpenChange={setDetailsOpen} />
+      <ItemDetails
+        item={selectedItem}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        onUpdate={onUpdate}
+        onDelete={onDelete}
+      />
     </div>
   )
 }

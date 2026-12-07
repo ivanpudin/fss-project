@@ -4,31 +4,23 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import BarcodeScanner from '@/components/BarcodeScanner'
 import { lookupBarcode, isValidBarcode } from '@/lib/openFoodFacts'
 import { formatCategory } from '@/lib/itemDisplay'
+import { today } from '@/lib/expiry'
+import { estimateExpiryDate } from '@/lib/ai'
+import BarcodeScanner from '@/components/BarcodeScanner'
+import ExpiryScanner from '@/components/ExpiryScanner'
 
 const CATEGORIES = [
   'dairy', 'eggs', 'meat', 'fish', 'bread',
   'vegetable', 'fruit', 'ready_meal', 'condiment', 'leftovers',
 ]
 
+// .toISOString() gave UTC time for every user, regardless of a timezone.
+// functionality moved to expiry.js
 // const today = () => new Date().toISOString().slice(0, 10)
 
-// .toISOString() gave UTC time for every user, regardless of a timezone.
-// now it considers timezone
-const today = () => {
-  const now = new Date()
 
-  const year = now.getFullYear()
-  const month = now.getMonth() + 1
-  const day = now.getDate()
-
-  const monthText = String(month).padStart(2, '0')
-  const dayText = String(day).padStart(2, '0')
-
-  return `${year}-${monthText}-${dayText}`
-}
 
 // Add item form: scan or type a barcode, or fill everything in manually.
 // onAdd(item) receives the new item (without id, storage adds it).
@@ -40,7 +32,9 @@ const AddItem = ({ onAdd }) => {
   const [imageUrl, setImageUrl] = useState(null)
 
   const [scanning, setScanning] = useState(false)
+  const [scanningDate, setScanningDate] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [estimating, setEstimating] = useState(false)
   const [message, setMessage] = useState(null) // { type: 'error' | 'info', text }
 
   const lookup = async (code) => {
@@ -67,6 +61,36 @@ const AddItem = ({ onAdd }) => {
     setScanning(false)
     setBarcode(code)
     lookup(code)
+  }
+
+  const handleDateScanned = (date) => {
+    setScanningDate(false)
+    setExpiryDate(date)
+    setMessage({ type: 'info', text: 'Date found. Check that it is correct.' })
+  }
+
+  const handleEstimate = async () => {
+    setEstimating(true)
+    setMessage(null)
+
+    try {
+      const date = await estimateExpiryDate(name.trim(), category)
+
+      if (date === null) {
+        setMessage({ type: 'error', text: 'Product not recognised. Check the name or enter the date manually.' })
+        return
+      }
+
+      setExpiryDate(date)
+      setMessage({ type: 'info', text: 'Date estimated. If the package has a date, use that instead.' })
+
+    } catch {
+      setMessage({ type: 'error', text: 'Could not estimate the date. Enter it manually.' })
+
+    } finally {
+      setEstimating(false)
+      
+    }
   }
 
   const reset = () => {
@@ -101,10 +125,16 @@ const AddItem = ({ onAdd }) => {
   }
 
   return (
-    <div className="space-y-3 px-4 pb-4">
-      {scanning ? (
+    <div className="flex min-h-full flex-col gap-3 px-4 pb-4">
+      {scanning && (
         <BarcodeScanner onDetected={handleScanned} onClose={() => setScanning(false)} />
-      ) : (
+      )}
+
+      {scanningDate && (
+        <ExpiryScanner onDetected={handleDateScanned} onClose={() => setScanningDate(false)} />
+      )}
+
+      {!scanning && !scanningDate && (
         <>
           <div className="space-y-1">
             <Label htmlFor="barcode">Barcode</Label>
@@ -152,8 +182,19 @@ const AddItem = ({ onAdd }) => {
 
           <div className="space-y-1">
             <Label htmlFor="expiry">Expiry date</Label>
-            {/* TODO (T08): expiry date scanner can fill this field */}
-            <Input id="expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input id="expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} />
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <Button variant="outline" onClick={() => setScanningDate(true)}>Scan</Button>
+                <Button
+                  variant="outline"
+                  disabled={estimating || !name.trim() || !category}
+                  onClick={handleEstimate}
+                >
+                  {estimating ? 'Estimating…' : 'Estimate'}
+                </Button>
+              </div>
+            </div>
           </div>
 
           {message && (
@@ -162,7 +203,7 @@ const AddItem = ({ onAdd }) => {
             </Alert>
           )}
 
-          <Button className="w-full" onClick={handleSubmit}>Add to fridge</Button>
+          <Button className="mt-auto w-full" onClick={handleSubmit}>Add to fridge</Button>
         </>
       )}
     </div>

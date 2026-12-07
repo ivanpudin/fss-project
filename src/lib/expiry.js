@@ -44,3 +44,27 @@ export const getActiveItems = (items) => {
     item.outcome !== "wasted"
   )
 }
+
+
+export const today = () => {
+  const now = new Date()
+
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
+  const day = now.getDate()
+
+  const monthText = String(month).padStart(2, '0')
+  const dayText = String(day).padStart(2, '0')
+
+  return `${year}-${monthText}-${dayText}`
+}
+
+export const dateInDays = (days) => {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+
+  const monthText = String(date.getMonth() + 1).padStart(2, '0')
+  const dayText = String(date.getDate()).padStart(2, '0')
+
+  return `${date.getFullYear()}-${monthText}-${dayText}`
+}
